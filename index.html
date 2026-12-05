@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14243a">
+<title>면역 실험실 — 우리 몸의 방어 작용</title>
+<meta name="description" content="피부와 염증 반응, 식세포 작용, 보조 T 림프구·B 림프구·세포독성 T 림프구의 특이적 방어, 1차·2차 면역 반응과 백신, ABO·Rh 혈액형 응집 반응을 3D로 살펴보는 고등학교 생명과학 실험실">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js"></script>
+<style>
+:root { --bg1: #24405e; --bg2: #0b1522; --panel: rgba(14, 26, 44, 0.9); --line: rgba(160, 200, 255, 0.2);
+  --ink: #eef4fb; --sub: #a9b9cc; --dim: #7c8ea4; --acc: #7fe7ff; --na: #ffd24a; --k: #b58cff; --ca: #66e09a; --a: #ff9a5a; --b: #7cc4ff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg2); color: var(--ink); font-family: "Noto Sans KR", system-ui, sans-serif; overflow: hidden; }
+button, select { font: inherit; color: inherit; cursor: pointer; }
+.top { height: 56px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: linear-gradient(90deg, #13233a, #1a3150); border-bottom: 1px solid var(--line); }
+.top h1 { margin: 0; font-size: 19px; white-space: nowrap; }
+.top h1 small { font-weight: 400; color: var(--sub); font-size: 12px; margin-left: 6px; }
+#tabs { display: flex; gap: 6px; overflow-x: auto; }
+#tabs button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); font-size: 14px; white-space: nowrap; }
+#tabs button.on { background: var(--acc); color: #04222a; border-color: transparent; font-weight: 700; }
+main { position: absolute; top: 56px; left: 0; right: 0; bottom: 0; display: flex; }
+#stage { position: relative; flex: 1; min-width: 0; background: radial-gradient(ellipse at 50% 40%, var(--bg1) 0%, #172b45 50%, var(--bg2) 100%); }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+#tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; padding: 2px 8px; border-radius: 8px; font-size: 13px; white-space: nowrap;
+  background: rgba(8, 16, 30, .76); border: 1px solid rgba(255,255,255,.18); color: #fff; }
+.tag.big { font-size: 15px; font-weight: 700; padding: 4px 10px; }
+.tag.dim { background: rgba(8,16,30,.55); color: var(--sub); }
+.tag.hot { background: var(--acc); color: #04222a; font-weight: 700; border: 0; }
+.tag.na { background: var(--na); color: #2a1e00; font-weight: 700; border: 0; }
+.tag.k { background: var(--k); color: #1c0a3a; font-weight: 700; border: 0; }
+.tag.val { font-variant-numeric: tabular-nums; font-size: 12.5px; padding: 1px 6px; }
+#cap { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: min(800px, 92%); text-align: center;
+  padding: 9px 16px; border-radius: 14px; background: rgba(8,16,30,.8); border: 1px solid var(--line); font-size: 15px; line-height: 1.55; }
+#cap b { color: var(--acc); }
+#cap .st { display: block; font-size: 17px; font-weight: 700; color: var(--acc); margin-bottom: 2px; }
+#meter { position: absolute; right: 14px; top: 120px; padding: 8px 12px; border-radius: 12px; background: rgba(8,16,30,.82); border: 1px solid var(--line);
+  font-size: 13px; color: var(--sub); text-align: center; display: none; }
+#meter b { display: block; font-size: 24px; color: #fff; font-variant-numeric: tabular-nums; }
+#tl { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 999px; background: rgba(8,16,30,.85); border: 1px solid var(--line); width: min(760px, 94%); }
+#tl button { border: 1px solid var(--line); background: rgba(255,255,255,.06); border-radius: 999px; padding: 6px 12px; font-size: 14px; }
+#tl button.on { border-color: var(--acc); }
+#tl #play { background: var(--acc); color: #04222a; font-weight: 700; border: 0; min-width: 74px; }
+#tl input[type=range] { flex: 1; accent-color: var(--acc); }
+#tl select { background: #13233a; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+#tl .t { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--sub); min-width: 58px; text-align: right; }
+.hint { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-size: 12px; color: var(--dim); pointer-events: none; }
+#panel { width: 410px; flex: none; overflow-y: auto; padding: 12px; background: #0d1828; border-left: 1px solid var(--line); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; margin-bottom: 10px; }
+.card h2 { margin: 0 0 4px; font-size: 19px; }
+.card h3 { margin: 0 0 8px; font-size: 14px; color: var(--acc); }
+.card p { margin: 6px 0; font-size: 14px; line-height: 1.65; color: var(--sub); }
+.card p b, .card li b, .card td b { color: var(--ink); }
+.card ul { margin: 6px 0; padding-left: 18px; font-size: 14px; line-height: 1.65; color: var(--sub); }
+.opts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; align-items: center; }
+.opts .lab { font-size: 13px; color: var(--sub); min-width: 112px; }
+.opts button { padding: 6px 11px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05); font-size: 13px; }
+.opts button.on { background: rgba(127,231,255,.18); border-color: var(--acc); }
+#stages { display: flex; flex-direction: column; gap: 4px; }
+#stages button { text-align: left; padding: 6px 10px; border-radius: 9px; border: 1px solid transparent; background: rgba(255,255,255,.03); font-size: 13.5px; color: var(--sub); display: flex; gap: 8px; }
+#stages button span { color: var(--dim); font-variant-numeric: tabular-nums; min-width: 18px; }
+#stages button.on { border-color: var(--acc); background: rgba(127,231,255,.12); color: var(--ink); font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stats div { background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 10px; padding: 6px 4px; text-align: center; }
+.stats small { display: block; font-size: 11.5px; color: var(--dim); }
+.stats b { font-size: 16px; }
+canvas.gr { width: 100%; display: block; }
+table.cmp { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--sub); }
+table.cmp th, table.cmp td { border-bottom: 1px solid var(--line); padding: 5px 4px; text-align: left; vertical-align: top; }
+table.cmp th { color: var(--ink); font-weight: 500; }
+table.pt td, table.pt th { text-align: center; font-variant-numeric: tabular-nums; }
+table.pt td.a { color: var(--a); font-weight: 700; } table.pt td.b { color: var(--b); font-weight: 700; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--sub); margin-top: 6px; }
+.legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.scale { height: 12px; border-radius: 6px; margin-top: 8px; background: linear-gradient(90deg, #2e4dff, #5273d8 9%, #4cd9ff 23%, #ffd84d 64%, #ff5a4a); }
+.scale + .sl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+#sel { font-size: 14px; line-height: 1.65; color: var(--sub); }
+#sel b { color: var(--ink); }
+
+@media (max-width: 860px) {
+  main { flex-direction: column; } #stage { flex: none; height: 60vh; }
+  #panel { width: 100%; flex: 1; border-left: 0; border-top: 1px solid var(--line); }
+  .top h1 small { display: none; } #tl { bottom: 30px; gap: 5px; padding: 6px 8px; } #tl .t { display: none; }
+  #cap { font-size: 13px; } #meter { top: auto; bottom: 90px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🛡️ 면역 실험실<small>고등학교 생명과학 · 우리 몸의 방어 작용</small></h1>
+  <nav id="tabs" aria-label="실험 고르기"></nav>
+</header>
+<main>
+  <section id="stage" aria-label="3차원 장면">
+    <canvas id="c" aria-label="면역 세포와 병원체의 3차원 애니메이션. 드래그하여 돌리고 휠로 확대합니다."></canvas>
+    <div id="tags" aria-hidden="true"></div>
+    <div id="cap" aria-live="polite"></div>
+    <div id="meter"><span id="meterL"></span><b id="meterV"></b></div>
+    <div id="tl">
+      <button id="play" type="button">▶ 재생</button>
+      <button id="restart" type="button" title="처음부터">⟲</button>
+      <input id="scrub" type="range" min="0" max="1" step="0.0005" value="0" aria-label="시간">
+      <span class="t" id="time">0.0 s</span>
+      <select id="speed" aria-label="속도"><option value="0.25">×0.25</option><option value="0.5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select>
+      <button id="lbl" type="button" class="on" title="이름표 켜기·끄기">이름표</button>
+    </div>
+    <p class="hint" id="hint">왼쪽 드래그: 회전 · 휠: 확대 · 오른쪽 드래그: 이동 · 구조를 누르면 설명 · 스페이스: 재생/멈춤 · ←/→: 이전·다음 단계</p>
+  </section>
+  <aside id="panel" aria-label="설명과 조작"></aside>
+</main>
+
+<script>
+"use strict";
+const B = BABYLON, V = B.Vector3, C3 = B.Color3;
+const $ = (id) => document.getElementById(id);
+const canvas = $("c");
+const engine = new B.Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, antialias: true });
+engine.setHardwareScalingLevel(1 / Math.min(2, Math.max(devicePixelRatio || 1, 1.25)));
+const scene = new B.Scene(engine);
+scene.clearColor = new B.Color4(0, 0, 0, 0);
+const camera = new B.ArcRotateCamera("cam", -Math.PI / 2, 1.25, 26, V.Zero(), scene);
+camera.attachControl(canvas, true);
+camera.wheelPrecision = 20; camera.lowerRadiusLimit = 3; camera.upperRadiusLimit = 80; camera.panningSensibility = 250; camera.minZ = 0.05;
+const hemi = new B.HemisphericLight("h", new V(0.2, 1, -0.5), scene); hemi.intensity = 0.85; hemi.groundColor = C3.FromHexString("#3a4b66");
+const sun = new B.DirectionalLight("sun", new V(0.4, -0.7, 1), scene); sun.intensity = 0.7;
+
+// ───────── 공용 도구 ─────────
+const mats = {};
+function M(hex, o = {}) {
+  const a = o.a ?? 1, e = o.e ?? 0.2, s = o.s ?? 0.3, k = [hex, a, e, s].join("|");
+  if (mats[k]) return mats[k];
+  const m = new B.StandardMaterial("m" + k, scene), c = C3.FromHexString(hex);
+  m.diffuseColor = c; m.emissiveColor = c.scale(e); m.specularColor = new C3(s, s, s); m.specularPower = 32;
+  if (a < 1) { m.alpha = a; m.backFaceCulling = false; }
+  return (mats[k] = m);
+}
+function memMat(hex, alpha = 0.42, fres = "#c45c86") {   // 반투명 막(가장자리가 진하게)
+  const k = "mem" + hex + alpha; if (mats[k]) return mats[k];
+  const m = new B.StandardMaterial(k, scene); m.diffuseColor = C3.FromHexString(hex); m.emissiveColor = C3.FromHexString(hex).scale(0.12);
+  m.specularColor = new C3(0.35, 0.35, 0.35); m.specularPower = 64; m.alpha = alpha; m.backFaceCulling = true;
+  const ef = new B.FresnelParameters(); ef.bias = 0.02; ef.power = 3.2; ef.leftColor = C3.FromHexString(fres); ef.rightColor = C3.Black(); m.emissiveFresnelParameters = ef;
+  const of = new B.FresnelParameters(); of.bias = 0.02; of.power = 2.8; of.leftColor = new C3(0.95, 0.95, 0.95); of.rightColor = new C3(0.1, 0.1, 0.1); m.opacityFresnelParameters = of;
+  return (mats[k] = m);
+}
+function own(name, hex, e = 0.2) { const m = new B.StandardMaterial(name, scene); m.diffuseColor = C3.FromHexString(hex); m.emissiveColor = C3.FromHexString(hex).scale(e); m.specularColor = new C3(0.3, 0.3, 0.3); m._base = C3.FromHexString(hex); m._e = e; return m; }
+function flash(m, k, hex) { const c = hex ? C3.FromHexString(hex) : m._base; m.emissiveColor.copyFrom(m._base.scale(m._e)).addInPlace(c.scale(k)); }
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const bump = (t, c, w) => Math.exp(-(((t - c) / w) ** 2));
+let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const rr = (a, b) => a + (b - a) * rnd();
+function randDir() { const z = rr(-1, 1), a = rr(0, 2 * Math.PI), r = Math.sqrt(1 - z * z); return new V(r * Math.cos(a), r * Math.sin(a), z); }
+const UPV = V.Up(), AX = V.Right(), XD = new V(1, 0, 0);
+function upTo(dir, q) { const d = dir.normalizeToNew(); if (V.Dot(UPV, d) < -0.9999) return B.Quaternion.RotationAxisToRef(AX, Math.PI, q); B.Quaternion.FromUnitVectorsToRef(UPV, d, q); return q; }
+const rgbOf = (h) => { const c = C3.FromHexString(h); return [c.r, c.g, c.b]; };
+const WHITE = (() => { const m = new B.StandardMaterial("wti", scene); m.diffuseColor = new C3(0.85, 0.85, 0.85); m.emissiveColor = new C3(0.16, 0.16, 0.16); m.specularColor = new C3(0.3, 0.3, 0.3); return m; })();
+const UNLIT = (() => { const m = new B.StandardMaterial("unlit", scene); m.disableLighting = true; m.emissiveColor = C3.White(); m.diffuseColor = C3.Black(); return m; })();
+class Dyn {   // 얇은 인스턴스 묶음(위치·색을 매 프레임 바꾼다)
+  constructor(mesh, n, hex, info, mat) {
+    this.m = mesh; this.n = n; this.mat = new Float32Array(16 * n); this.col = new Float32Array(4 * n);
+    const c = rgbOf(hex); for (let i = 0; i < n; i++) this.col.set([c[0], c[1], c[2], 1], i * 4);
+    mesh.material = mat || WHITE; mesh.alwaysSelectAsActiveMesh = true;
+    mesh.thinInstanceSetBuffer("matrix", this.mat, 16, false); mesh.thinInstanceSetBuffer("color", this.col, 4, false);
+    if (info) { mesh.metadata = { info }; mesh.thinInstanceEnablePicking = true; } else mesh.isPickable = false;
+    this.q = new B.Quaternion(); this.M = new B.Matrix(); this.sc = new V();
+  }
+  set(i, p, dir, sx, sy, sz) {
+    if (dir) upTo(dir, this.q); else this.q.set(0, 0, 0, 1);
+    this.sc.set(sx, sy ?? sx, sz ?? sx); B.Matrix.ComposeToRef(this.sc, this.q, p, this.M); this.M.copyToArray(this.mat, i * 16);
+  }
+  setCol(i, c) { this.col[i * 4] = c[0]; this.col[i * 4 + 1] = c[1]; this.col[i * 4 + 2] = c[2]; }
+  hide(i) { this.mat.fill(0, i * 16, i * 16 + 16); }
+  flush(col) { this.m.thinInstanceBufferUpdated("matrix"); if (col) this.m.thinInstanceBufferUpdated("color"); }
+}
+const sphereM = (seg = 8) => B.MeshBuilder.CreateSphere("ts", { diameter: 1, segments: seg }, scene);
+const cylM = (tess = 10) => B.MeshBuilder.CreateCylinder("tc", { height: 1, diameter: 1, tessellation: tess }, scene);
+function tube(path, rf, mat, info, tess = 14) {
+  const n = path.length;
+  const m = B.MeshBuilder.CreateTube("tb", { path, radiusFunction: (i) => rf(i / (n - 1)), tessellation: tess, cap: B.Mesh.CAP_ALL }, scene);
+  if (mat) m.material = mat; if (info) m.metadata = { info }; else m.isPickable = false; return m;
+}
+function lumpy(d, sv, amp = 0.1, stretch) {
+  const m = B.MeshBuilder.CreateSphere("lp", { diameter: d, segments: 40, updatable: true }, scene);
+  const p = m.getVerticesData(B.VertexBuffer.PositionKind), t = new V();
+  for (let i = 0; i < p.length; i += 3) {
+    t.set(p[i], p[i + 1], p[i + 2]); const n = t.normalizeToNew();
+    let k = 1 + amp * Math.sin(n.x * 4 + sv) * Math.sin(n.y * 5 + 2 * sv) * Math.sin(n.z * 3 + 0.7 * sv) + amp * 0.5 * Math.sin(n.x * 9 + n.z * 7 + sv);
+    if (stretch) k *= stretch(n);
+    p[i] = t.x * k; p[i + 1] = t.y * k; p[i + 2] = t.z * k;
+  }
+  m.updateVerticesData(B.VertexBuffer.PositionKind, p); const nr = []; B.VertexData.ComputeNormals(p, m.getIndices(), nr); m.updateVerticesData(B.VertexBuffer.NormalKind, nr);
+  return m;
+}
+function mono(K) {   // 단조 3차 보간(Fritsch–Carlson): 막전위 곡선
+  const n = K.length, xs = K.map((k) => k[0]), ys = K.map((k) => k[1]), d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+  }
+  return (x) => {
+    if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1];
+    let i = 0; while (x > xs[i + 1]) i++;
+    const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+  };
+}
+const VSTOP = [[-80, [0.18, 0.3, 1]], [-70, [0.32, 0.45, 0.85]], [-55, [0.3, 0.85, 1]], [0, [1, 0.85, 0.3]], [30, [1, 0.35, 0.29]]];
+function vCol(v) {
+  if (v <= VSTOP[0][0]) return VSTOP[0][1]; if (v >= VSTOP[4][0]) return VSTOP[4][1];
+  for (let i = 0; i < 4; i++) { const [a, ca] = VSTOP[i], [b, cb] = VSTOP[i + 1]; if (v <= b) { const t = (v - a) / (b - a); return [lerp(ca[0], cb[0], t), lerp(ca[1], cb[1], t), lerp(ca[2], cb[2], t)]; } }
+  return VSTOP[4][1];
+}
+const mv = (v) => (v < 0 ? "−" : v > 0 ? "+" : "") + Math.abs(Math.round(v)) + " mV";
+// 이름표
+const tagLayer = $("tags"); let tags = [], showTags = true;
+function tag(html, pos, cls = "") { const el = document.createElement("div"); el.className = "tag " + cls; el.innerHTML = html; tagLayer.appendChild(el); const t = { el, pos }; tags.push(t); return t; }
+function clearTags() { tags.forEach((t) => t.el.remove()); tags = []; }
+const win = (a, b, f) => () => (TL.t >= a && TL.t < b ? f() : null);
+function placeTags() {
+  const w = canvas.clientWidth, h = canvas.clientHeight, tm = scene.getTransformMatrix(), vp = camera.viewport.toGlobal(w, h);
+  for (const t of tags) {
+    const p = showTags ? (typeof t.pos === "function" ? t.pos() : t.pos) : null;
+    if (!p) { t.el.style.display = "none"; continue; }
+    const s = V.Project(p, B.Matrix.IdentityReadOnly, tm, vp);
+    if (s.z < 0 || s.z > 1) { t.el.style.display = "none"; continue; }
+    t.el.style.display = ""; t.el.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%)`;
+  }
+}
+let camTw = null;
+function camTo(target, radius, alpha, beta, ms = 900) { camTw = { t: 0, d: ms / 1000, f: { tg: camera.target.clone(), r: camera.radius, a: camera.alpha, b: camera.beta }, to: { tg: target.clone(), r: radius, a: alpha ?? camera.alpha, b: beta ?? camera.beta } }; }
+function stepCam(dt) {
+  if (!camTw) return; camTw.t += dt; const k = smooth(0, 1, camTw.t / camTw.d), f = camTw.f, o = camTw.to;
+  camera.target = V.Lerp(f.tg, o.tg, k); camera.radius = lerp(f.r, o.r, k); camera.alpha = lerp(f.a, o.a, k); camera.beta = lerp(f.b, o.b, k);
+  if (camTw.t >= camTw.d) camTw = null;
+}
+function setCam(c) { camTw = null; camera.target = c[0].clone(); camera.radius = c[1]; camera.alpha = c[2]; camera.beta = c[3]; }
+let glow = null;
+function glowMesh(m) { if (glow) glow.addIncludedOnlyMesh(m); return m; }
+// 막 바깥·안의 전하 표시(+, −)
+const signMats = {};
+function signMat(ch, col) {
+  if (signMats[ch]) return signMats[ch];
+  const dt = new B.DynamicTexture("sg" + ch, { width: 128, height: 128 }, scene, true), g = dt.getContext();
+  g.clearRect(0, 0, 128, 128); g.fillStyle = col; g.font = "bold 120px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, 64, 70);
+  dt.hasAlpha = true; dt.update();
+  const m = new B.StandardMaterial("sm" + ch, scene); m.diffuseTexture = dt; m.useAlphaFromDiffuseTexture = true; m.emissiveColor = C3.White(); m.disableLighting = true; m.backFaceCulling = false;
+  return (signMats[ch] = m);
+}
+function memOwn(name, hex, fres, alpha) {   // 깜박일 수 있는(flash) 반투명 막
+  const m = own(name, hex, 0.12); m.alpha = alpha; m.specularPower = 64; m.backFaceCulling = true;
+  const ef = new B.FresnelParameters(); ef.bias = 0.02; ef.power = 3; ef.leftColor = C3.FromHexString(fres); ef.rightColor = C3.Black(); m.emissiveFresnelParameters = ef;
+  const of = new B.FresnelParameters(); of.bias = 0.05; of.power = 2.6; of.leftColor = new C3(0.95, 0.95, 0.95); of.rightColor = new C3(0.12, 0.12, 0.12); m.opacityFresnelParameters = of;
+  return m;
+}
+
+// ═════════════════════════ 면역 실험실 ═════════════════════════
+const INFO = {
+  skin: "<b>피부(표피)</b> — 촘촘한 세포층과 바깥쪽의 죽은 세포층(각질)이 병원체가 몸 안으로 들어오는 것을 막는다. 땀·피지는 약한 산성이라 세균 번식을 억제한다.",
+  dermis: "<b>진피</b> — 표피 아래 결합 조직. 모세 혈관과 비만세포, 조직에 머무는 대식세포가 있다.",
+  cap: "<b>모세 혈관</b> — 염증 반응 때 히스타민 때문에 넓어지고(확장) 벽의 틈이 커져(투과성 증가) 백혈구와 혈장이 조직으로 나온다.",
+  rbc: "<b>적혈구</b> — 혈관 안에서 산소를 운반한다.",
+  mast: "<b>비만세포</b> — 조직이 손상되면 <b>히스타민</b>을 분비해 염증 반응을 일으킨다.",
+  hist: "<b>히스타민</b> — 모세 혈관을 확장시키고 투과성을 높인다. 그래서 상처 부위가 붉어지고 부어오르며 열이 난다.",
+  neu: "<b>호중구</b>(백혈구) — 염증 부위로 가장 먼저 모이는 식세포. 모세 혈관 벽을 빠져나와 병원체를 삼킨다. 핵이 여러 엽으로 나뉘어 있다.",
+  mac: "<b>대식세포</b> — 큰 식세포. 병원체를 삼켜(식세포 작용) 리소좀의 효소로 분해한다. 분해한 항원 조각을 세포 표면에 내보여 <b>보조 T 림프구</b>에게 알린다(항원 제시).",
+  bac: "<b>세균(병원체)</b> — 표면의 독특한 분자가 <b>항원</b>이 된다. 면역 세포는 이 항원을 알아보고 반응한다.",
+  ag: "<b>항원</b> — 면역 반응을 일으키는 물질. 병원체 표면의 단백질 등이다. 항체는 특정 항원에만 결합한다(<b>특이성</b>).",
+  wound: "<b>상처</b> — 피부가 손상되면 병원체가 몸 안으로 들어올 수 있다.",
+  th: "<b>보조 T 림프구</b> — 대식세포가 제시한 항원을 인식하고 활성화되어, B 림프구와 세포독성 T 림프구의 활성화를 돕는다(신호 물질 분비).",
+  b: "<b>B 림프구</b> — 골수에서 만들어지고 성숙한다. 항원과 보조 T 림프구의 도움을 받으면 증식하여 <b>형질 세포</b>와 <b>기억 세포</b>로 분화한다.",
+  plasma: "<b>형질 세포</b> — B 림프구가 분화한 세포. 많은 양의 <b>항체</b>를 만들어 분비한다(체액성 면역). 항체를 만드는 거친면 소포체가 발달해 있다.",
+  mem: "<b>기억 세포</b> — 오래 남아 있다가 같은 항원이 다시 들어오면 빠르게 형질 세포로 분화해 많은 항체를 만든다(<b>2차 면역 반응</b>).",
+  ab: "<b>항체</b> — Y자 모양의 단백질(면역 단백질). 두 팔 끝의 <b>항원 결합 부위</b>가 특정 항원에만 결합한다. 항원-항체 반응으로 병원체가 뭉치면 식세포가 쉽게 제거한다.",
+  cyto: "<b>신호 물질</b> — 활성화된 보조 T 림프구가 분비하여 B 림프구와 세포독성 T 림프구를 활성화한다.",
+  tc: "<b>세포독성 T 림프구</b> — 병원체에 감염된 세포를 직접 찾아 파괴한다(<b>세포성 면역</b>).",
+  inf: "<b>바이러스에 감염된 세포</b> — 세포 표면에 바이러스 항원 조각을 내보인다. 세포독성 T 림프구가 이것을 알아보고 파괴한다.",
+  virus: "<b>바이러스</b> — 스스로 증식하지 못하고 숙주 세포 안에서 증식한다. 세포 안에 숨어 있으면 항체가 닿지 못하므로 세포성 면역이 필요하다.",
+  well: "<b>표준 혈청</b> — 항A 혈청에는 응집소 α(항A 항체), 항B 혈청에는 응집소 β(항B 항체), 항Rh 혈청에는 Rh 응집소가 들어 있다.",
+  rbcA: "<b>적혈구와 응집원</b> — A형은 응집원 A, B형은 응집원 B, AB형은 둘 다, O형은 둘 다 없다. Rh⁺형은 Rh 응집원이 있다.",
+  slide: "<b>받침 유리</b> — 혈액 한 방울과 표준 혈청을 섞어 응집 여부를 본다.",
+};
+const XQ = B.Quaternion.RotationAxis(new V(0, 0, 1), -Math.PI / 2);
+const XQn = () => XQ.clone();
+const BLUE = "#7cc4ff";
+// ── 공용 모양 ──
+function merge(parts) { return B.Mesh.MergeMeshes(parts, true, true, undefined, false, true); }
+function yMesh(tip) {   // 항체(Y): 흰 줄기·팔, 끝(항원 결합 부위)은 색
+  const parts = [], cap = (a, b, r, hex) => { const d = b.subtract(a), c = B.MeshBuilder.CreateCapsule("y", { radius: r, height: d.length() + 2 * r, tessellation: 10, subdivisions: 1 }, scene); c.position = V.Center(a, b); c.rotationQuaternion = upTo(d, new B.Quaternion()); c.material = M(hex, { e: 0.35 }); parts.push(c); };
+  const O = new V(0, 0.05, 0);
+  cap(new V(0, -0.85, 0), O, 0.13, "#e9edff");
+  for (const s of [-1, 1]) { const d = new V(s * Math.sin(0.62), Math.cos(0.62), 0), e = O.add(d.scale(0.75)); cap(O, e, 0.12, "#e9edff"); cap(e, e.add(d.scale(0.32)), 0.15, tip); }
+  return merge(parts);
+}
+function dynMerged(mesh, n, info) { const d = new Dyn(mesh, n, "#ffffff", info); d.m.material = mesh._mm || d.m.material; return d; }
+function keepMat(mesh) { mesh._mm = mesh.material; return mesh; }
+function bacMesh(agHex, body = "#7be3a4") {   // 막대 세균 + 표면 항원(원뿔)
+  const parts = []; const c = B.MeshBuilder.CreateCapsule("bc", { radius: 0.42, height: 1.9, tessellation: 14 }, scene); c.rotationQuaternion = XQn(); c.material = M(body, { e: 0.3 }); parts.push(c);
+  for (let k = 0; k < 10; k++) { const a = (k * 2.4) % (2 * Math.PI), x = -0.65 + (k % 5) * 0.32, n = new V(0, Math.cos(a), Math.sin(a));
+    const s = B.MeshBuilder.CreateCylinder("ag", { height: 0.22, diameterTop: 0, diameterBottom: 0.2, tessellation: 6 }, scene); s.position = new V(x, 0, 0).add(n.scale(0.48)); s.rotationQuaternion = upTo(n, new B.Quaternion()); s.material = M(agHex, { e: 0.45 }); parts.push(s); }
+  return keepMat(merge(parts));
+}
+function cell(d, sv, hex, a = 0.55, amp = 0.07) { const m = lumpy(d, sv, amp); m.material = memOwn("c" + sv + hex, hex, hex, a); return m; }
+function nucleus(parent, d, hex, off = V.Zero()) { const n = lumpy(d, d * 3, 0.06); n.parent = parent; n.position = off; n.material = M(hex, { e: 0.3 }); n.isPickable = false; return n; }
+function rbcMesh() {
+  const prof = [[0, 0.1], [0.35, 0.12], [0.7, 0.22], [0.92, 0.22], [1.0, 0.08], [1.0, -0.08], [0.92, -0.22], [0.7, -0.22], [0.35, -0.12], [0, -0.1]].map(([x, y]) => new V(x, y, 0));
+  const m = B.MeshBuilder.CreateLathe("rbc", { shape: prof, tessellation: 28, closed: true, cap: B.Mesh.CAP_ALL }, scene); m.material = M("#e2364a", { e: 0.25 }); return m;
+}
+function moveTo(m, p) { m.position.copyFrom(p); }
+const jit = (t, ph, a) => new V(Math.sin(t * 1.3 + ph) * a, Math.cos(t * 1.1 + ph * 1.7) * a, Math.sin(t * 0.9 + ph * 2.3) * a);
+
+// ═════════════════════════ ① 비특이적 방어 ═════════════════════════
+const N1 = {};
+const ST1 = [
+  { n: "피부와 점막", t0: 0, t1: 3, d: "<b>피부</b>의 촘촘한 세포층과 각질층이 병원체를 막는다. 점막의 점액, 눈물·침의 <b>라이소자임</b>도 병원체의 침입을 막는다(1차 방어선)." },
+  { n: "상처로 병원체 침입", t0: 3, t1: 6.5, d: "피부에 <b>상처</b>가 나면 세균이 몸 안(진피)으로 들어와 증식한다." },
+  { n: "염증 반응", t0: 6.5, t1: 10, d: "손상된 조직의 <b>비만세포</b>가 <b>히스타민</b>을 분비한다 → 모세 혈관이 <b>확장</b>되고 투과성이 커진다 → 붉어짐, 부어오름, 열, 통증." },
+  { n: "백혈구가 혈관 밖으로", t0: 10, t1: 14, d: "혈류가 늘어난 모세 혈관에서 <b>호중구</b>(백혈구)가 혈관 벽을 빠져나와 감염 부위로 이동한다." },
+  { n: "식세포 작용", t0: 14, t1: 20, d: "호중구와 <b>대식세포</b>가 세균을 삼킨 뒤(<b>식세포 작용</b>) 리소좀의 분해 효소로 분해한다." },
+  { n: "회복", t0: 20, t1: 24, d: "병원체가 제거되면 혈관이 원래대로 돌아오고 염증이 가라앉는다. 이 방어는 병원체의 종류를 가리지 않는다(<b>비특이적 방어</b>)." }];
+const CAPY = -3.4, CAPR = (t) => 1.0 + 0.45 * smooth(6.8, 9, t) * (1 - smooth(20, 23, t));
+function buildInnate() {
+  seed = 3;
+  // 표피(세포 4층) — 상처 부분은 갈라진다
+  N1.ep = []; const ex = [];
+  for (let r = 0; r < 4; r++) for (let x = -13; x <= 13; x += 1.05) for (let z = -4; z <= 4; z += 1.05) { const xx = x + (r % 2) * 0.5; N1.ep.push({ x: xx, y: 2.75 + r * 0.42, z, r }); }
+  N1.epD = new Dyn(B.MeshBuilder.CreateSphere("ep", { diameter: 1, segments: 8 }, scene), N1.ep.length, "#f4c9b0", INFO.skin, M("#ffffff", { e: 0.2 }));
+  N1.ep.forEach((c, i) => N1.epD.setCol(i, rgbOf(c.r === 3 ? "#f3e6d4" : c.r === 2 ? "#f0cdb4" : "#e7a98e")));
+  N1.epD.flush(true);
+  const der = B.MeshBuilder.CreateBox("der", { width: 27, height: 9.2, depth: 9 }, scene); der.position.set(0, -2.1, 0); der.material = memOwn("derm", "#f3a7a0", "#ff8080", 0.14); der.metadata = { info: INFO.dermis }; N1.der = der.material;
+  for (let k = 0; k < 7; k++) { const pts = []; const y0 = rr(-5.5, 1.6), z0 = rr(-3.5, 3.5); for (let x = -13; x <= 13; x += 1) pts.push(new V(x, y0 + 0.4 * Math.sin(x * 0.6 + k), z0 + 0.4 * Math.cos(x * 0.5 + k))); tube(pts, () => 0.06, M("#f6dcd2", { a: 0.5, e: 0.2 }), INFO.dermis, 6); }
+  const cp = B.MeshBuilder.CreateCylinder("cap", { height: 27, diameter: 2, tessellation: 40, cap: B.Mesh.NO_CAP }, scene); cp.rotationQuaternion = XQn(); cp.position.set(0, CAPY, 0);
+  cp.material = memOwn("capm", "#ff6b6b", "#ff3b3b", 0.45); cp.material.backFaceCulling = false; cp.metadata = { info: INFO.cap }; N1.cap = cp;
+  N1.rb = []; for (let i = 0; i < 26; i++) N1.rb.push({ x0: rr(-13, 13), y: rr(-0.55, 0.55), z: rr(-0.55, 0.55), sp: rr(2.2, 3), ry: rr(0, 3) });
+  N1.rbD = new Dyn(rbcMesh(), 26, "#e2364a", INFO.rbc, M("#ffffff", { e: 0.25 }));
+  // 비만세포와 과립
+  const mc = cell(2.0, 4.1, "#c3a4ff", 0.55); mc.position.set(-5.2, 0.2, -0.8); mc.metadata = { info: INFO.mast }; N1.mcM = mc.material;
+  nucleus(mc, 0.8, "#6a4ab0", new V(0.2, 0, 0));
+  const gr = []; for (let i = 0; i < 16; i++) gr.push({ p: mc.position.add(randDir().scale(rr(0.3, 0.75))), s: [0.2, 0.2, 0.2], q: B.Quaternion.Identity() });
+  const grm = B.MeshBuilder.CreateSphere("gr", { diameter: 1, segments: 6 }, scene);
+  { const buf = new Float32Array(16 * gr.length), Mx = new B.Matrix(); gr.forEach((o, i) => { B.Matrix.ComposeToRef(new V(0.2, 0.2, 0.2), B.Quaternion.Identity(), o.p, Mx); Mx.copyToArray(buf, i * 16); }); grm.thinInstanceSetBuffer("matrix", buf, 16, true); grm.material = M("#8a5cff", { e: 0.45 }); grm.isPickable = false; }
+  N1.hs = []; for (let i = 0; i < 40; i++) N1.hs.push({ o: randDir().scale(0.6), tgt: new V(rr(-6, 2), CAPY + rr(0.6, 1.4), rr(-1.5, 1.5)), ph: rr(0, 6), ts: 6.6 + i * 0.04 });
+  N1.hsD = new Dyn(sphereM(6), 40, "#b58cff", INFO.hist, M("#d2b6ff", { e: 0.6 }));
+  // 대식세포(조직에 머문다)
+  const mac = cell(3.0, 7.3, "#7cc4ff", 0.42, 0.12); mac.position.set(5.2, 0.4, 1.0); mac.metadata = { info: INFO.mac }; N1.mac = mac; nucleus(mac, 1.0, "#3a5c9a", new V(0.4, -0.2, 0.2));
+  // 호중구(혈관 안 → 밖)
+  N1.neu = [-1.2, 1.6, 3.6].map((x, k) => { const c = cell(1.5, 11 + k, "#a8e0ff", 0.5); c.metadata = { info: INFO.neu };
+    for (const o of [new V(-0.25, 0.1, 0), new V(0.15, 0.22, 0.1), new V(0.22, -0.15, -0.05)]) { const l = nucleus(c, 0.42, "#5a4ab0", o); }
+    return { m: c, x, start: new V(-13 + k * 2.5, CAPY, 0.1 * k) }; });
+  // 세균
+  N1.bac = [];
+  for (let i = 0; i < 3; i++) N1.bac.push({ surf: true, p: new V([-7, -3.2, 7.5][i], 4.55, [0.8, -1.2, 0.4][i]), rot: rr(0, 3) });
+  const targets = [[1.2, 0.6, 0.4], [-0.6, -0.4, -0.8], [2.6, -1.0, 0.9], [0.4, 1.6, -0.3], [3.3, 0.9, -1.1], [-1.4, 1.0, 0.9], [4.1, -0.6, 0.3], [1.9, 1.9, 1.3], [-0.1, -1.4, 0.6]];
+  targets.forEach((q, i) => N1.bac.push({ surf: false, p0: new V(rr(-0.4, 0.4), 6.2 + i * 0.2, rr(-1, 1)), p1: new V(...q), ti: 3.4 + i * 0.28, rot: rr(0, 3), eat: i % 3 === 0 ? -1 : (i % 3) - 1 + (i < 3 ? 0 : i < 6 ? 1 : 2) % 3, te: 14.6 + i * 0.4 }));
+  // 먹을 세포 정하기: 대식세포(-1) 3개, 호중구 0·1·2 가 2개씩
+  N1.bac.filter((b) => !b.surf).forEach((b, k) => { b.eat = [-1, 0, 1, -1, 2, 0, -1, 1, 2][k]; });
+  N1.bD = dynMerged(bacMesh("#ff9a4a"), N1.bac.length, INFO.bac);
+  N1.lys = new Dyn(sphereM(8), 9, "#ffd24a", null, M("#ffe27a", { e: 0.7 }));
+  tag("피부 (표피)", new V(-10.5, 4.9, -1), "big"); tag("세균은 들어오지 못한다", win(0, 3.2, () => new V(-6.6, 5.6, 0.8)), "dim"); tag("진피", new V(-11, 0.8, -2), "dim");
+  tag("모세 혈관", new V(-10.8, CAPY + 1.7, -1), ""); tag("비만세포", new V(-7.4, 0.9, -0.8), ""); tag("대식세포", () => N1.mac.position.add(new V(2.4, -1.3, 0)), "");
+  tag("상처", win(3.3, 10, () => new V(0, 4.9, -2.5)), "hot"); tag("세균", win(3.6, 14, () => N1.bac[6].pp ? N1.bac[6].pp.add(new V(0.9, 0.6, 0)) : null), "na");
+  tag("히스타민", win(6.6, 10.5, () => N1.hsPos), "k"); tag("호중구", win(9.8, 20, () => N1.neu[1].m.position.add(new V(1.2, 0.9, 0))), "");
+  tag("혈관 확장", win(7.6, 20, () => new V(8.5, CAPY + CAPR(TL.t) + 0.5, -1)), "hot"); tag("식세포 작용", win(14.6, 20, () => N1.neu[0].m.position.add(new V(-1.4, 1.3, 0))), "hot");
+}
+function neuPos(k, t) {
+  const n = N1.neu[k], wall = new V(n.x, CAPY + 0.2, 0), out = new V(n.x, CAPY + CAPR(t) + 0.8, 0);
+  const eaten = N1.bac.filter((b) => !b.surf && b.eat === k), goal = eaten.reduce((s, b) => s.add(b.p1), V.Zero()).scale(1 / eaten.length).add(new V(0, -0.2, 0));
+  if (t < 9.2) { const u = clamp(t / 9.2); return V.Lerp(n.start, wall.add(new V(-1.5, 0, 0)), u).add(new V(0, 0.2 * Math.sin(t * 3 + k), 0)); }
+  if (t < 10.4) return V.Lerp(wall.add(new V(-1.5, 0, 0)), wall, smooth(9.2, 10.4, t));
+  if (t < 12) return V.Lerp(wall, out, smooth(10.4, 12, t));
+  return V.Lerp(out, goal, smooth(12, 14.5, t));
+}
+function updInnate(t) {
+  // 상처: 가운데 세포가 비켜난다
+  const open = smooth(3, 4.2, t) * (1 - smooth(21, 23.5, t));
+  N1.ep.forEach((c, i) => { const d = c.x; let x = c.x; if (Math.abs(d) < 2.2) x = c.x + Math.sign(d || 1) * open * (1.1 - Math.abs(d) * 0.3);
+    const s = Math.abs(c.x) < 0.6 && c.r >= 1 ? 1 - open * 0.9 : 1;
+    if (s < 0.05) N1.epD.hide(i); else N1.epD.set(i, new V(x, c.y, c.z), null, 1.15 * s, 0.5 * s, 1.15 * s); });
+  N1.epD.flush();
+  const R = CAPR(t); N1.cap.scaling.x = R; N1.cap.scaling.z = R;
+  flash(N1.cap.material, 0.35 * smooth(6.8, 9, t) * (1 - smooth(20, 23, t)), "#ff5050");
+  flash(N1.der, 0.5 * smooth(7, 9.5, t) * (1 - smooth(19.5, 23, t)), "#ff5050");
+  N1.rb.forEach((r, i) => { const sp = r.sp * (1 + 0.4 * smooth(7, 9, t)); const x = ((r.x0 + 13 + t * sp) % 26) - 13; N1.rbD.set(i, new V(x, CAPY + r.y * R, r.z * R), new V(Math.sin(t + r.ry), 0.3, Math.cos(t + r.ry)), 0.55, 0.55, 0.55); });
+  N1.rbD.flush();
+  flash(N1.mcM, 0.6 * bump(t, 7, 0.6), "#d2b6ff");
+  N1.hsPos = null;
+  N1.hs.forEach((h, i) => { const u = smooth(h.ts, h.ts + 2.2, t), p = V.Lerp(new V(-5.2, 0.2, -0.8).add(h.o), h.tgt, u).add(jit(t, h.ph, 0.15)); const a = u > 0 ? 1 - smooth(10, 11.5, t) : 0;
+    if (a < 0.02) N1.hsD.hide(i); else N1.hsD.set(i, p, null, 0.14); if (i === 5) N1.hsPos = p.add(new V(0.6, 0.5, 0)); });
+  N1.hsD.flush();
+  N1.neu.forEach((n, k) => { n.m.position = neuPos(k, t); const sq = t > 10.4 && t < 12 ? 1 - 0.35 * Math.sin(Math.PI * (t - 10.4) / 1.6) : 1; n.m.scaling.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); n.m.setEnabled(true); });
+  N1.mac.position = V.Lerp(new V(5.2, 0.4, 1.0), new V(3.0, 0.4, 0.2), smooth(12, 14.5, t));
+  let li = 0;
+  N1.bac.forEach((b, i) => {
+    let p, s = 1;
+    if (b.surf) p = b.p.add(new V(0, 0, 0.1 * Math.sin(t + i)));
+    else {
+      const pre = V.Lerp(b.p0, b.p1, smooth(b.ti, b.ti + 2.4, t)).add(jit(t, i, 0.12));
+      if (t < b.ti) { s = 0; p = b.p0; } else p = pre;
+      const host = b.eat < 0 ? N1.mac : N1.neu[b.eat].m;
+      if (t > b.te) { const u = smooth(b.te, b.te + 1.1, t); p = V.Lerp(pre, host.position.add(new V(((i % 3) - 1) * 0.35, 0.1, ((i % 2) - 0.5) * 0.3)), u); s = 1 - 0.35 * u; }
+      const dg = smooth(17.2 + (i % 4) * 0.3, 19.2 + (i % 4) * 0.3, t); s *= 1 - dg;
+      if (t > b.te + 1 && li < 9) { const lp = p.add(new V(0.3, 0.3, -0.2)), la = bump(t, b.te + 2.2, 0.9); if (la > 0.05) N1.lys.set(li, lp, null, 0.28 * la); else N1.lys.hide(li); li++; }
+      b.pp = p;
+    }
+    if (s < 0.03) N1.bD.hide(i); else N1.bD.set(i, p, new V(Math.sin(b.rot + t * 0.3), 1, Math.cos(b.rot)), 0.55 * s);
+  });
+  for (; li < 9; li++) N1.lys.hide(li);
+  N1.lys.flush(); N1.bD.flush();
+}
+
+// ═════════════════════════ ② 특이적 방어 ═════════════════════════
+const N2 = {};
+const ST2 = [
+  { n: "항원 제시", t0: 0, t1: 4, d: "<b>대식세포</b>가 세균을 삼켜 분해한 뒤, 항원 조각을 세포 표면에 내보인다(<b>항원 제시</b>)." },
+  { n: "보조 T 림프구 활성화", t0: 4, t1: 8, d: "<b>보조 T 림프구</b>가 제시된 항원을 인식하고 활성화되어 <b>신호 물질</b>을 분비한다." },
+  { n: "B 림프구의 증식·분화", t0: 8, t1: 13, d: "항원을 인식한 <b>B 림프구</b>가 보조 T 림프구의 도움을 받아 증식하고, <b>형질 세포</b>와 <b>기억 세포</b>로 분화한다." },
+  { n: "항체 생성과 항원-항체 반응", t0: 13, t1: 19, d: "형질 세포가 <b>항체</b>를 분비한다. 항체는 세균 표면의 항원에만 결합하여 세균을 서로 뭉치게 한다(<b>체액성 면역</b>)." },
+  { n: "식세포가 제거", t0: 19, t1: 23, d: "항원-항체 반응으로 뭉친 세균을 <b>대식세포</b>가 쉽게 삼켜 제거한다." },
+  { n: "세포독성 T 림프구", t0: 23, t1: 29, d: "활성화된 <b>세포독성 T 림프구</b>가 바이러스에 <b>감염된 세포</b>를 찾아 직접 파괴한다(<b>세포성 면역</b>)." },
+  { n: "기억 세포가 남는다", t0: 29, t1: 33, d: "형질 세포와 작용을 마친 세포는 사라지고, <b>기억 세포</b>가 오래 남아 같은 항원이 다시 들어오는 것에 대비한다." }];
+const P2 = { apc: new V(-10, 1.5, 0), th0: new V(-14, 9.5, 0), th1: new V(-10, 5.0, 0), b: new V(-3.2, 1.0, 0), clump: new V(9.5, 2.6, 0), mac2: new V(14, -4, 0), inf: new V(6.5, -6.2, 0), tc0: new V(-7.5, -6.5, 0) };
+function buildAdaptive() {
+  seed = 41;
+  const apc = cell(3.4, 2.2, "#7cc4ff", 0.42, 0.13); apc.position = P2.apc; apc.metadata = { info: INFO.mac }; nucleus(apc, 1.1, "#3a5c9a", new V(-0.5, -0.3, 0)); N2.apc = apc;
+  N2.pres = []; for (let k = 0; k < 4; k++) { const a = Math.PI / 2 + (k - 1.5) * 0.35, n = new V(Math.cos(a), Math.sin(a), 0);
+    const s = B.MeshBuilder.CreateCylinder("pa", { height: 0.32, diameterTop: 0, diameterBottom: 0.28, tessellation: 6 }, scene); s.position = P2.apc.add(n.scale(1.75)); s.rotationQuaternion = upTo(n, new B.Quaternion()); s.material = M("#ff9a4a", { e: 0.5 }); s.metadata = { info: INFO.ag }; N2.pres.push(s); }
+  const th = cell(1.9, 5.5, "#ffd27a", 0.55); th.metadata = { info: INFO.th }; nucleus(th, 1.2, "#b07a20"); N2.th = th;
+  const b = cell(1.9, 6.1, "#9fe0ff", 0.55); b.position = P2.b; b.metadata = { info: INFO.b }; nucleus(b, 1.2, "#3a7ab0"); N2.b = b;
+  N2.bRec = [];
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * 2 * Math.PI, n = new V(Math.cos(a), Math.sin(a), 0.2 * Math.sin(3 * a)).normalize(); N2.bRec.push(n); }
+  N2.recD = dynMerged(yMesh("#ff9a4a"), 8, INFO.ab);
+  // 분화한 세포: 형질 세포 3, 기억 세포 2
+  N2.pl = [new V(1.2, 4.2, 0), new V(2.8, 0.4, 0.5), new V(0.8, -3.0, -0.4)].map((p, k) => { const c = cell(2.4, 20 + k, "#c3a4ff", 0.5); c.metadata = { info: INFO.plasma }; nucleus(c, 0.9, "#6a4ab0", new V(-0.55, 0.2, 0));
+    for (let j = 0; j < 4; j++) { const er = B.MeshBuilder.CreateTorus("er", { diameter: 0.9 + j * 0.25, thickness: 0.05, tessellation: 24, arc: 0.55 }, scene); er.parent = c; er.position.set(0.35, 0, 0); er.rotation.set(Math.PI / 2, 0, -0.9); er.material = M("#8a5cff", { e: 0.4 }); er.isPickable = false; }
+    return { m: c, p }; });
+  N2.mem = [new V(-6.5, -3.2, 0.4), new V(-3.4, -4.6, -0.3)].map((p, k) => { const c = cell(1.6, 30 + k, "#5fa8ff", 0.6); c.metadata = { info: INFO.mem }; nucleus(c, 1.05, "#2a4a90"); return { m: c, p }; });
+  // 세균 무리 + 항체
+  N2.bac = []; for (let i = 0; i < 9; i++) N2.bac.push({ h: new V(rr(6, 13.5), rr(-1, 6.5), rr(-1.5, 1.5)), c: P2.clump.add(new V(((i % 3) - 1) * 1.05, (Math.floor(i / 3) - 1) * 1.0, rr(-0.4, 0.4))), ph: rr(0, 6), rot: rr(0, 3) });
+  N2.bac.push({ h: new V(-4.5, 6.5, 0), eatenByApc: true, ph: 0, rot: 1 }, { h: new V(-1.0, 4.2, 0.6), bound: true, ph: 1, rot: 2 });
+  N2.bD = dynMerged(bacMesh("#ff9a4a"), N2.bac.length, INFO.bac);
+  N2.ab = []; for (let i = 0; i < 54; i++) { const pl = N2.pl[i % 3], bi = i % 9; N2.ab.push({ pl, bi, ts: 13.2 + (i % 18) * 0.12 + Math.floor(i / 18) * 0.5, off: randDir().scale(0.62), ph: rr(0, 6), dir: randDir() }); }
+  N2.abD = dynMerged(yMesh("#ff9a4a"), 54, INFO.ab);
+  const m2 = cell(3.4, 9.9, "#7cc4ff", 0.42, 0.13); m2.metadata = { info: INFO.mac }; nucleus(m2, 1.1, "#3a5c9a", new V(0.5, -0.3, 0)); N2.mac2 = m2;
+  // 신호 물질
+  N2.cy = []; for (let i = 0; i < 24; i++) N2.cy.push({ to: i % 3 === 2 ? "tc" : "b", ph: rr(0, 6), o: randDir().scale(0.6), ts: 6.2 + (i % 8) * 0.12 });
+  N2.cyD = new Dyn(sphereM(6), 24, "#ffd27a", INFO.cyto, M("#ffe9a8", { e: 0.7 }));
+  // 감염 세포 + 바이러스, 세포독성 T
+  const inf = cell(3.6, 13.3, "#ffb3c6", 0.4, 0.1); inf.position = P2.inf; inf.metadata = { info: INFO.inf }; nucleus(inf, 1.3, "#b05a80", new V(-0.4, 0, 0)); N2.inf = inf;
+  const vir = merge([B.MeshBuilder.CreateIcoSphere("vi", { radius: 0.22, subdivisions: 1 }, scene)].map((m) => { m.material = M("#ff5a7a", { e: 0.5 }); return m; }));
+  const vp = []; for (let i = 0; i < 10; i++) vp.push(P2.inf.add(randDir().scale(rr(0.5, 1.3))));
+  { const buf = new Float32Array(16 * vp.length), Mx = new B.Matrix(); vp.forEach((p, i) => { B.Matrix.ComposeToRef(new V(1, 1, 1), B.Quaternion.Identity(), p, Mx); Mx.copyToArray(buf, i * 16); }); vir.thinInstanceSetBuffer("matrix", buf, 16, true); vir.metadata = { info: INFO.virus }; N2.vir = vir; }
+  N2.infAg = []; for (let k = 0; k < 6; k++) { const a = -0.3 + k * 0.5, n = new V(-Math.cos(a), Math.sin(a) * 0.6, -0.5).normalize();
+    const s = B.MeshBuilder.CreateBox("va", { size: 0.26 }, scene); s.position = P2.inf.add(n.scale(1.85)); s.rotationQuaternion = upTo(n, new B.Quaternion()); s.material = M("#ff5a7a", { e: 0.5 }); s.metadata = { info: INFO.ag }; s.parent = null; N2.infAg.push(s); }
+  N2.frag = []; for (let i = 0; i < 14; i++) N2.frag.push({ d: randDir().scale(rr(1.6, 3.2)), s: rr(0.4, 0.8) });
+  N2.frD = new Dyn(sphereM(8), 14, "#ffb3c6", INFO.inf, M("#ffb3c6", { a: 0.6, e: 0.3 }));
+  const tc = cell(1.9, 8.8, "#66e09a", 0.55); tc.metadata = { info: INFO.tc }; nucleus(tc, 1.2, "#1e8a5a"); N2.tc = tc;
+  N2.perf = []; for (let i = 0; i < 16; i++) N2.perf.push({ d: randDir(), ph: rr(0, 6) });
+  N2.pfD = new Dyn(sphereM(6), 16, "#66e09a", INFO.tc, M("#bfffd8", { e: 0.7 }));
+  tag("대식세포 (항원 제시)", new V(-13.6, -0.8, 0), ""); tag("제시된 항원", win(2.6, 8, () => P2.apc.add(new V(1.9, 2.0, -0.5))), "na");
+  tag("보조 T 림프구", () => N2.th.position.add(new V(2.6, 0.7, 0)), ""); tag("신호 물질", win(6.2, 10.5, () => N2.cyPos), "na");
+  tag("B 림프구", win(0, 11.4, () => N2.b.position.add(new V(0, -1.6, -0.5))), ""); tag("형질 세포", win(10.4, 30.5, () => N2.pl[0].m.position.add(new V(0, 1.9, 0))), "");
+  tag("기억 세포", win(10.4, 33.1, () => N2.mem[1].m.position.add(new V(0, -1.6, 0))), "hot"); tag("항체", win(13.4, 19.5, () => N2.abPos), "na");
+  tag("세균", new V(12.6, 7.6, 0), "dim"); tag("항원-항체 반응 (응집)", win(16.4, 21, () => P2.clump.add(new V(0, 2.6, 0))), "hot");
+  tag("대식세포", win(18.8, 23.5, () => N2.mac2.position.add(new V(2.0, -1.6, 0))), "");
+  tag("세포독성 T 림프구", () => N2.tc.position.add(new V(-0.6, -1.6, -0.4)), ""); tag("감염된 세포", () => (TL.t < 27.6 ? P2.inf.add(new V(2.6, -1.4, 0)) : null), "");
+}
+function updAdaptive(t) {
+  // 대식세포가 세균 하나를 삼키고 항원 제시
+  const pres = smooth(2.4, 3.6, t);
+  N2.pres.forEach((s) => { s.setEnabled(pres > 0.02); s.scaling.setAll(Math.max(0.01, pres)); });
+  N2.th.position = V.Lerp(P2.th0, P2.th1, smooth(3.6, 5.6, t)).add(jit(t, 1, 0.1));
+  flash(N2.th.material, 0.7 * smooth(5.4, 6.2, t) * (1 - smooth(11, 13, t)), "#fff2a8");
+  // 신호 물질
+  N2.cyPos = null;
+  N2.cy.forEach((c, i) => { const to = c.to === "b" ? N2.b.position : N2.tc.position, u = smooth(c.ts, c.ts + 2.6, t), p = V.Lerp(N2.th.position.add(c.o), to.add(c.o.scale(0.8)), u).add(jit(t, c.ph, 0.2 * Math.sin(Math.PI * u)));
+    const a = t > c.ts ? 1 - smooth(9.6, 10.4, t) : 0; if (a < 0.02) N2.cyD.hide(i); else N2.cyD.set(i, p, null, 0.2); if (i === 3) N2.cyPos = p.add(new V(0.5, 0.5, 0)); });
+  N2.cyD.flush();
+  // B 림프구: 수용체(막의 항체)가 항원에 결합 → 활성화 → 분열·분화
+  N2.b.position = P2.b.add(jit(t, 2, 0.08)); flash(N2.b.material, 0.6 * smooth(7.6, 8.6, t) * (1 - smooth(11.5, 12.5, t)), "#e0fbff");
+  N2.recD.m.setEnabled(t < 11.4);
+  N2.bRec.forEach((n, k) => N2.recD.set(k, N2.b.position.add(n.scale(1.08)), n, 0.38)); N2.recD.flush();
+  const split = smooth(9.6, 11.6, t);
+  N2.b.scaling.setAll(1 - 0.85 * smooth(10.8, 11.6, t)); N2.b.setEnabled(t < 11.6);
+  N2.pl.forEach((o, k) => { const u = smooth(9.6 + k * 0.25, 11.4 + k * 0.25, t), fade = 1 - smooth(29, 31, t); o.m.position = V.Lerp(P2.b, o.p, u).add(jit(t, k, 0.07)); o.m.scaling.setAll(Math.max(0.01, (0.4 + 0.6 * u) * fade)); o.m.setEnabled(u > 0.01 && fade > 0.01); });
+  N2.mem.forEach((o, k) => { const u = smooth(9.8 + k * 0.3, 11.8 + k * 0.3, t); o.m.position = V.Lerp(P2.b, o.p, u).add(jit(t, 5 + k, 0.07)); o.m.scaling.setAll(Math.max(0.01, 0.4 + 0.6 * u)); o.m.setEnabled(u > 0.01); flash(o.m.material, 0.6 * smooth(29, 30.5, t), "#cfe6ff"); });
+  // 세균
+  const gather = smooth(15.8, 18.4, t), eatU = smooth(20.2, 22.6, t);
+  N2.mac2.position = V.Lerp(P2.mac2, P2.clump.add(new V(1.4, -1.2, 0.3)), smooth(18.6, 20.6, t)).add(jit(t, 7, 0.08));
+  N2.bac.forEach((b, i) => {
+    let p, s = 0.55;
+    if (b.eatenByApc) { p = V.Lerp(b.h, P2.apc.add(new V(0.3, 0.3, 0)), smooth(0.4, 2.2, t)); s = 0.55 * (1 - smooth(2.2, 3.2, t)); }
+    else if (b.bound) { p = V.Lerp(b.h, P2.b.add(N2.bRec[2].scale(1.95)), smooth(6.4, 8.0, t)); s = 0.5 * (1 - smooth(9.6, 10.6, t)); }
+    else { const free = b.h.add(jit(t, b.ph, 0.35)); p = V.Lerp(free, b.c, gather); if (eatU > 0) { p = V.Lerp(p, N2.mac2.position, eatU * 0.85); s = 0.55 * (1 - smooth(21.8, 23, t)); } }
+    b.pp = p; if (s < 0.02) N2.bD.hide(i); else N2.bD.set(i, p, new V(Math.sin(b.rot + t * 0.2 * (1 - gather)), 1, Math.cos(b.rot)), s);
+  });
+  N2.bD.flush();
+  N2.abPos = null;
+  N2.ab.forEach((a, i) => {
+    const bac = N2.bac[a.bi]; let p, d = a.dir;
+    if (t < a.ts) { N2.abD.hide(i); return; }
+    const src = a.pl.m.position, hit = bac.pp.add(a.off), u = smooth(a.ts, a.ts + 2.4, t);
+    p = V.Lerp(src, hit.add(a.off.scale(0.9)), u).add(jit(t, a.ph, 0.4 * Math.sin(Math.PI * u)));
+    d = V.Lerp(a.dir, a.off.scale(-1).normalize(), u);
+    const sc = 0.42 * (1 - smooth(21.6, 23, t)); if (sc < 0.02) N2.abD.hide(i); else N2.abD.set(i, p, d, sc);
+    if (i === 7) N2.abPos = p.add(new V(0.5, 0.5, 0));
+  });
+  N2.abD.flush();
+  // 세포성 면역
+  const tcGo = smooth(23.2, 25.4, t);
+  N2.tc.position = V.Lerp(P2.tc0, P2.inf.add(new V(-2.6, 0.4, -0.6)), tcGo).add(jit(t, 3, 0.08));
+  flash(N2.tc.material, 0.6 * smooth(9.6, 10.6, t) * (1 - smooth(27.5, 29, t)), "#d8ffe9");
+  N2.pfD.m.setEnabled(t > 25.2 && t < 27.4);
+  N2.perf.forEach((pf, i) => { const u = ((t - 25.2) * 0.9 + i / 16) % 1; N2.pfD.set(i, V.Lerp(N2.tc.position.add(new V(0.9, 0, 0)), P2.inf.add(pf.d.scale(1.0)), u), null, 0.16); }); N2.pfD.flush();
+  const burst = smooth(26.6, 28.4, t);
+  N2.inf.scaling.setAll(Math.max(0.01, 1 - burst)); N2.inf.setEnabled(burst < 0.99); N2.vir.setEnabled(burst < 0.9); N2.vir.scaling.setAll(1);
+  N2.infAg.forEach((s) => { s.setEnabled(burst < 0.6); });
+  N2.frD.m.setEnabled(burst > 0.01 && t < 30);
+  N2.frag.forEach((f, i) => N2.frD.set(i, P2.inf.add(f.d.scale(0.4 + burst * 0.8)), null, f.s * (burst < 0.02 ? 0 : 1 - smooth(28.6, 30, t)))); N2.frD.flush();
+}
+
+// ═════════════════════════ ③ 1차·2차 면역 반응 ═════════════════════════
+const N3 = {};
+const DAY = (t) => t * 1.5;   // 1초 = 1.5일, 40초 = 60일
+const peak = (u, L, T, A) => { if (u <= L) return 0; const x = (u - L) / T; return A * x * x * Math.exp(2 * (1 - x)); };
+const AbX = (d) => peak(d, 4, 10, 1) + peak(d - 30, 1.2, 5, 6);
+const AbY = (d) => peak(d - 30, 4, 10, 1);
+const AgX = (d) => (d < 0 ? 0 : Math.exp(-d / 6.5) * (d < 30 ? 1 : 0)) + (d >= 30 ? Math.exp(-(d - 30) / 2.2) : 0);
+const AgY = (d) => (d >= 30 ? Math.exp(-(d - 30) / 6.5) : 0);
+const MemX = (d) => 4 * smooth(7, 15, d) + 5 * smooth(32, 38, d);
+const MemY = (d) => 4 * smooth(37, 45, d);
+const PlX = (d) => peak(d, 3, 8, 3) + peak(d - 30, 0.8, 3.6, 8);
+const PlY = (d) => peak(d - 30, 3, 8, 3);
+const ST3 = [
+  { n: "항원 X 첫 침입", t0: 0, t1: 4, d: "항원 X가 처음 들어왔다. 이 항원을 알아보는 B 림프구가 아직 적어서 항체가 바로 만들어지지 않는다(<b>잠복기</b>)." },
+  { n: "1차 면역 반응", t0: 4, t1: 13, d: "B 림프구가 형질 세포로 분화해 항체를 만든다. 항체 농도는 <b>천천히, 조금만</b> 올라간다. 이때 <b>기억 세포</b>도 만들어진다." },
+  { n: "기억 세포가 남는다", t0: 13, t1: 20, d: "항원이 제거되면 형질 세포와 항체는 줄어들지만 <b>항원 X에 대한 기억 세포</b>는 오래 남는다." },
+  { n: "X 재침입 · Y 첫 침입", t0: 20, t1: 26, d: "30일째에 항원 X와 처음 보는 항원 Y가 함께 들어왔다. X의 기억 세포가 <b>빠르게 형질 세포로 분화</b>한다." },
+  { n: "2차 면역 반응", t0: 26, t1: 40, d: "X에 대한 항체는 <b>더 빨리, 더 많이</b> 만들어진다(2차 면역 반응). Y는 처음이므로 1차 면역 반응이 일어난다." }];
+function buildMemory() {
+  seed = 61;
+  const zone = (x, w, hex, txt) => { const d = B.MeshBuilder.CreateDisc("zn", { radius: w, tessellation: 64 }, scene); d.rotation.x = Math.PI / 2; d.position.set(x, -4.2, 0); d.material = M(hex, { a: 0.18, e: 0.4 }); d.isPickable = false; tag(txt, new V(x, -4.6, -w - 0.3), "big"); };
+  zone(-11, 4.2, "#ff9a4a", "항원 (병원체)"); zone(0, 5.2, "#7cc4ff", "림프구"); zone(11.5, 4.6, "#ffd24a", "항체");
+  const pos = (cx, r, n, y0 = -3, y1 = 3) => { const a = []; for (let i = 0; i < n; i++) a.push(new V(cx + rr(-r, r), rr(y0, y1), rr(-r * 0.6, r * 0.6))); return a; };
+  N3.agXp = pos(-11, 3.4, 14); N3.agYp = pos(-11, 3.4, 14);
+  N3.agX = dynMerged(bacMesh("#ff9a4a"), 14, INFO.bac); N3.agY = dynMerged(bacMesh("#66e09a", "#c3a4ff"), 14, INFO.bac);
+  N3.abXp = pos(11.5, 3.8, 60); N3.abYp = pos(11.5, 3.8, 14);
+  N3.abX = dynMerged(yMesh("#ff9a4a"), 60, INFO.ab); N3.abY = dynMerged(yMesh("#66e09a"), 14, INFO.ab);
+  N3.dirs = []; for (let i = 0; i < 80; i++) N3.dirs.push(randDir());
+  const memMesh = (hex) => { const c = lumpy(1, 2, 0.05); c.material = M("#5fa8ff", { e: 0.35 }); const r = B.MeshBuilder.CreateTorus("mr", { diameter: 1.1, thickness: 0.14, tessellation: 24 }, scene); r.material = M(hex, { e: 0.6 }); return keepMat(merge([c, r])); };
+  N3.mXp = pos(-1.5, 3.2, 10, -3, 0.4); N3.mYp = pos(2.2, 2.4, 5, -3, 0.4);
+  N3.mX = dynMerged(memMesh("#ff9a4a"), 10, INFO.mem); N3.mY = dynMerged(memMesh("#66e09a"), 5, INFO.mem);
+  const plMesh = (hex) => { const c = lumpy(1, 5, 0.06); c.material = M("#c3a4ff", { e: 0.3 }); const n = B.MeshBuilder.CreateSphere("pn", { diameter: 0.45, segments: 8 }, scene); n.position.set(-0.25, 0.15, -0.3); n.material = M(hex, { e: 0.6 }); return keepMat(merge([c, n])); };
+  N3.pXp = pos(-1, 4.2, 8, 1, 4.2); N3.pYp = pos(1.5, 3, 3, 1, 4.2);
+  N3.pX = dynMerged(plMesh("#ff9a4a"), 8, INFO.plasma); N3.pY = dynMerged(plMesh("#66e09a"), 3, INFO.plasma);
+  tag("기억 세포", new V(-5.6, -2.6, -2), "hot"); tag("형질 세포", new V(-5.6, 3.4, -2), "");
+  tag("항원 X", win(0, 40, () => (AgX(DAY(TL.t)) > 0.12 ? new V(-11, 4.2, -2) : null)), "na"); tag("항원 Y", win(20, 40, () => (AgY(DAY(TL.t)) > 0.12 ? new V(-11, 5.2, -2) : null)), "");
+}
+function showPop(D, P, n, t, s, dirMode) { for (let i = 0; i < D.n; i++) { const k = clamp(n - i, 0, 1); if (k < 0.03) D.hide(i); else D.set(i, P[i].add(jit(t, i, 0.25)), dirMode ? N3.dirs[i] : null, s * k); } D.flush(); }
+function updMemory(t) {
+  const d = DAY(t);
+  showPop(N3.agX, N3.agXp, 14 * AgX(d), t, 0.85, true); showPop(N3.agY, N3.agYp, 14 * AgY(d), t, 0.85, true);
+  showPop(N3.abX, N3.abXp, 10 * AbX(d), t, 0.55, true); showPop(N3.abY, N3.abYp, 10 * AbY(d), t, 0.55, true);
+  showPop(N3.mX, N3.mXp, MemX(d), t, 0.9, false); showPop(N3.mY, N3.mYp, MemY(d), t, 0.9, false);
+  showPop(N3.pX, N3.pXp, PlX(d), t, 1.2, false); showPop(N3.pY, N3.pYp, PlY(d), t, 1.2, false);
+}
+function graphMemory(t) {
+  const cv = $("graph"); if (!cv) return; const g = cv.getContext("2d"); g.clearRect(0, 0, cv.width, cv.height);
+  const a = axes(g, cv.width, cv.height, 64, cv.width - 14, 14, 270, 0, 60, 0, 6.6, [0, 10, 20, 30, 40, 50, 60], [[0, "0"], [1, "1"], [6, "6"]], "항원 침입 후 날짜 (일)");
+  for (const x of [0, 30]) { g.strokeStyle = "rgba(255,154,74,.6)"; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(a.X(x), 14); g.lineTo(a.X(x), 270); g.stroke(); g.setLineDash([]); }
+  g.fillStyle = "#ff9a4a"; g.font = "bold 18px 'Noto Sans KR'"; g.fillText("X", a.X(0) + 6, 34); g.fillText("X, Y", a.X(30) + 6, 34);
+  curve(g, AbX, 0, 60, a.X, a.Y, "#ff9a4a", 4); curve(g, AbY, 0, 60, a.X, a.Y, "#66e09a", 4);
+  g.fillStyle = "#7c8ea4"; g.font = "18px 'Noto Sans KR'"; g.fillText("항체 농도", 70, 30);
+  g.fillStyle = "#c9d6e6"; g.font = "18px 'Noto Sans KR'"; g.fillText("1차", a.X(13), a.Y(1.12)); g.fillText("2차", a.X(37), a.Y(6.1));
+  nowLine(g, a, DAY(t), 14, 270);
+}
+
+// ═════════════════════════ ④ 혈액형 (ABO · Rh) ═════════════════════════
+const N4 = { type: "A", rh: true };
+const WELLS = [{ k: "A", name: "항A 혈청", tip: "#ffd24a", x: -8 }, { k: "B", name: "항B 혈청", tip: "#4fd3ff", x: 0 }, { k: "Rh", name: "항Rh 혈청", tip: "#66e09a", x: 8 }];
+const hasAg = (k) => (k === "Rh" ? N4.rh : N4.type.includes(k));
+function rbcType() {   // 적혈구 + 표면 응집원(종류별 모양)
+  const parts = [rbcMesh()];
+  const add = (shape, hex, n, ph) => { for (let i = 0; i < n; i++) { const a = ph + (i / n) * 2 * Math.PI, y = i % 2 ? 0.14 : -0.14, p = new V(Math.cos(a) * 1.0, y, Math.sin(a) * 1.0), nn = new V(Math.cos(a), 0, Math.sin(a));
+      const m = shape === "A" ? B.MeshBuilder.CreateCylinder("aa", { height: 0.24, diameterTop: 0, diameterBottom: 0.22, tessellation: 3 }, scene) : shape === "B" ? B.MeshBuilder.CreateBox("ab", { size: 0.17 }, scene) : B.MeshBuilder.CreateSphere("ar", { diameter: 0.18, segments: 6 }, scene);
+      m.position = p.add(nn.scale(0.08)); m.rotationQuaternion = upTo(nn, new B.Quaternion()); m.material = M(hex, { e: 0.5 }); parts.push(m); } };
+  if (N4.type.includes("A")) add("A", "#ffd24a", 8, 0); if (N4.type.includes("B")) add("B", "#4fd3ff", 8, 0.4); if (N4.rh) add("Rh", "#66e09a", 6, 0.2);
+  return keepMat(merge(parts));
+}
+const NR = 26, NAB = 22;
+function buildBlood() {
+  seed = 77;
+  const sl = B.MeshBuilder.CreateBox("slide", { width: 26, height: 0.3, depth: 8.5 }, scene); sl.position.y = -0.4; sl.material = memOwn("glass", "#cfe6ff", "#9fc8ff", 0.35); sl.metadata = { info: INFO.slide };
+  N4.w = WELLS.map((w, wi) => {
+    const d = B.MeshBuilder.CreateCylinder("well", { height: 0.5, diameter: 7, tessellation: 64 }, scene); d.position.set(w.x, 0.0, 0); d.material = M("#ffe3c2", { a: 0.28, e: 0.3 }); d.metadata = { info: INFO.well };
+    const rim = B.MeshBuilder.CreateTorus("rim", { diameter: 7, thickness: 0.12, tessellation: 64 }, scene); rim.position.set(w.x, 0.25, 0); rim.material = M(w.tip, { e: 0.6 }); rim.isPickable = false;
+    const ag = hasAg(w.k);
+    // 적혈구: 고르게 퍼진 자리 / 뭉친 자리
+    const spread = [], clump = [], cc = [0, 1, 2].map((k) => new V(w.x + 1.45 * Math.cos(k * 2.09 + wi), 0.5, 1.45 * Math.sin(k * 2.09 + wi)));
+    for (let i = 0; i < NR; i++) { let p, tries = 0; do { p = new V(w.x + rr(-2.8, 2.8), 0.45, rr(-2.8, 2.8)); tries++; } while (tries < 400 && (V.Distance(p, new V(w.x, 0.45, 0)) > 2.9 || spread.some((q) => V.Distance(p, q) < 0.9 - tries * 0.0015)));
+      spread.push(p); const c = cc[i % 3], k = Math.floor(i / 3); clump.push(c.add(new V(Math.cos(k * 2.4) * 0.5 * Math.sqrt(k), 0.28 * (k % 3), Math.sin(k * 2.4) * 0.5 * Math.sqrt(k)))); }
+    const R = []; for (let i = 0; i < NR; i++) R.push({ s: spread[i], c: clump[i], top: new V(w.x + rr(-2, 2), 5 + rr(0, 2), rr(-2, 2)), q: randDir(), ph: rr(0, 6) });
+    const D = dynMerged(rbcType(), NR, INFO.rbcA);
+    const A = []; for (let i = 0; i < NAB; i++) { const a = i % NR, b = (i + 4) % NR; A.push({ a, b, p: new V(w.x + rr(-2.8, 2.8), rr(0.3, 1.1), rr(-2.8, 2.8)), ph: rr(0, 6), d: randDir() }); }
+    const AD = dynMerged(yMesh(w.tip), NAB, INFO.ab);
+    tag(w.name, new V(w.x, 0.3, -4.3), "big");
+    tag(ag ? "응집 ○" : "응집 ✕", win(8.5, 12.1, () => new V(w.x, 2.8, 0)), ag ? "hot" : "dim");
+    return { w, ag, R, D, A, AD };
+  });
+}
+function updBlood(t) {
+  N4.w.forEach((o) => {
+    const mix = smooth(2, 4, t), cl = o.ag ? smooth(4.4, 8.2, t) : 0;
+    o.R.forEach((r, i) => {
+      const drop = smooth(0, 1.8, t + 0 * i);
+      let p = V.Lerp(r.top, r.s, drop).add(jit(t, r.ph, 0.18 * mix * (1 - cl)));
+      if (cl > 0) p = V.Lerp(p, r.c, cl);
+      const dir = V.Lerp(r.q, new V(0, 1, 0), cl * 0.6 + 0.3);
+      o.D.set(i, p, dir, 0.5);
+      r.pp = p;
+    });
+    o.D.flush();
+    o.A.forEach((a, i) => {
+      let p = a.p.add(jit(t, a.ph, 0.3)), d = a.d;
+      if (o.ag && t > 4) { const m = V.Center(o.R[a.a].pp, o.R[(a.a + 1) % NR].pp).add(new V(0, 0.2, 0)); p = V.Lerp(p, m, smooth(4.2, 7.6, t)); d = V.Lerp(a.d, o.R[(a.a + 1) % NR].pp.subtract(o.R[a.a].pp).normalize(), smooth(4.2, 7.6, t)); }
+      o.AD.set(i, p, d, 0.36);
+    });
+    o.AD.flush();
+  });
+}
+function bloodResult() {
+  const A = hasAg("A"), Bb = hasAg("B"), ab = N4.type === "AB" ? "없음" : N4.type === "A" ? "β" : N4.type === "B" ? "α" : "α, β";
+  return `<tr><th>표준 혈청</th><th>항A</th><th>항B</th><th>항Rh</th></tr><tr><td>응집</td><td>${A ? "○" : "✕"}</td><td>${Bb ? "○" : "✕"}</td><td>${N4.rh ? "○" : "✕"}</td></tr>
+    <tr><th>판정</th><td colspan="3"><b>${N4.type}형, Rh${N4.rh ? "⁺" : "⁻"}형</b></td></tr>
+    <tr><th>응집원</th><td colspan="3">${[N4.type.includes("A") ? "A" : "", N4.type.includes("B") ? "B" : ""].filter(Boolean).join(", ") || "없음"}${N4.rh ? " + Rh 응집원" : ""}</td></tr>
+    <tr><th>혈장의 응집소</th><td colspan="3">${ab}</td></tr>`;
+}
+
+// ═════════════════════════ 탭 ═════════════════════════
+const legend1 = `<div class="legend"><span><i style="background:#7be3a4"></i>세균</span><span><i style="background:#a8e0ff"></i>호중구</span><span><i style="background:#7cc4ff"></i>대식세포</span><span><i style="background:#c3a4ff"></i>비만세포</span><span><i style="background:#b58cff"></i>히스타민</span><span><i style="background:#e2364a"></i>적혈구</span></div>`;
+const legend2 = `<div class="legend"><span><i style="background:#7cc4ff"></i>대식세포</span><span><i style="background:#ffd27a"></i>보조 T</span><span><i style="background:#9fe0ff"></i>B 림프구</span><span><i style="background:#c3a4ff"></i>형질 세포</span><span><i style="background:#5fa8ff"></i>기억 세포</span><span><i style="background:#66e09a"></i>세포독성 T</span><span><i style="background:#ff9a4a"></i>항원</span><span><i style="background:#e9edff"></i>항체(Y)</span></div>`;
+const TABS = {
+  innate: { name: "① 비특이적 방어", unit: "s", build: buildInnate, update: updInnate, dur: 24, stages: ST1, noGlow: true, cam: [new V(0.5, 0.4, 0), 27, -Math.PI / 2 - 0.28, 1.28],
+    panel: () => `<section class="card"><h2>비특이적 방어(선천성 면역)</h2>
+      <p>병원체의 종류를 가리지 않고 <b>태어날 때부터</b> 갖춘 방어 작용이다. 피부·점막의 차단, 염증 반응, 식세포 작용이 있다. 피부를 잘라 옆에서 본 모습이다.</p>${legend1}</section>
+      ${stagesCard()}${selCard}
+      <section class="card"><h3>비특이적 방어 정리</h3><ul>
+        <li><b>피부</b>: 각질층이 병원체 침입을 막고, 땀·피지가 약한 산성이다.</li>
+        <li><b>점막</b>: 점액이 병원체를 붙잡는다. 눈물·침·콧물의 <b>라이소자임</b>은 세균의 세포벽을 분해한다.</li>
+        <li><b>염증 반응</b>: 히스타민 → 모세 혈관 확장·투과성 증가 → 붉어짐, 부어오름, 열, 통증. 백혈구가 모여든다.</li>
+        <li><b>식세포 작용</b>: 호중구, 대식세포가 병원체를 삼켜 분해한다.</li></ul></section>` },
+  adaptive: { name: "② 특이적 방어", unit: "s", build: buildAdaptive, update: updAdaptive, dur: 33, stages: ST2, noGlow: true, cam: [new V(0.5, 0.6, 0), 29, -Math.PI / 2 - 0.12, 1.4],
+    panel: () => `<section class="card"><h2>특이적 방어(후천성 면역)</h2>
+      <p>특정 항원을 알아보고 그 항원에만 작용하는 방어이다. 림프구(T 림프구, B 림프구)가 맡는다. 항체가 작용하는 <b>체액성 면역</b>과 세포독성 T 림프구가 작용하는 <b>세포성 면역</b>이 있다.</p>${legend2}</section>
+      ${stagesCard()}${selCard}
+      <section class="card"><h3>림프구</h3><table class="cmp"><tr><th></th><th>만들어지는 곳</th><th>성숙하는 곳</th><th>하는 일</th></tr>
+        <tr><td>B 림프구</td><td>골수</td><td><b>골수</b></td><td>형질 세포 → 항체 생산</td></tr>
+        <tr><td>T 림프구</td><td>골수</td><td><b>가슴샘</b></td><td>보조 T: 활성화를 도움<br>세포독성 T: 감염 세포 파괴</td></tr></table></section>
+      <section class="card"><h3>항원-항체 반응</h3><ul>
+        <li>항체는 Y자 모양의 단백질이고, 두 팔 끝의 항원 결합 부위가 특정 항원에만 결합한다(<b>특이성</b>).</li>
+        <li>항체 하나가 항원 두 개에 결합할 수 있어 병원체가 서로 뭉친다(응집) → 식세포가 쉽게 제거한다.</li></ul></section>` },
+  memory: { name: "③ 1차·2차 면역 반응", unit: "s", build: buildMemory, update: updMemory, dur: 40, stages: ST3, noGlow: true, graph: graphMemory, cam: [new V(0, 0.2, 0), 31, -Math.PI / 2 - 0.2, 1.22],
+    cap: (t, i) => `<span class="st">${i + 1}. ${ST3[i].n} · ${Math.floor(DAY(t))}일째</span>${ST3[i].d}`,
+    meter: (t) => ["항체 X 농도", AbX(DAY(t)).toFixed(2)],
+    panel: () => `<section class="card"><h2>1차 면역 반응과 2차 면역 반응</h2>
+      <p>같은 항원이 두 번째 들어오면 <b>기억 세포</b> 덕분에 항체가 더 빨리, 더 많이 만들어진다. 3D 화면의 개수는 그때의 양을 나타낸다.</p>
+      <div class="legend"><span><i style="background:#ff9a4a"></i>항원 X / X 항체</span><span><i style="background:#66e09a"></i>항원 Y / Y 항체</span><span><i style="background:#5fa8ff"></i>기억 세포</span><span><i style="background:#c3a4ff"></i>형질 세포</span></div></section>
+      <section class="card"><h3>혈액 속 항체 농도</h3><canvas id="graph" class="gr" width="760" height="330"></canvas>
+        <p style="font-size:12.5px">0일째에 항원 X, 30일째에 항원 X와 Y를 넣었다(점선). 2차 반응의 높이는 모형의 값이다.</p></section>
+      ${stagesCard()}
+      <section class="card"><h3>백신(예방 접종)</h3><ul>
+        <li>병원성을 없애거나 약하게 한 항원을 미리 넣어 <b>1차 면역 반응</b>을 일으키고 <b>기억 세포</b>를 만들어 둔다.</li>
+        <li>진짜 병원체가 들어오면 2차 면역 반응이 빠르게 일어나 병에 걸리지 않거나 가볍게 앓는다.</li>
+        <li>다른 항원(Y)에 대해서는 기억 세포가 없으므로 1차 반응이 일어난다 — 면역은 <b>특이적</b>이다.</li></ul></section>` },
+  blood: { name: "④ 혈액형 판정", unit: "s", build: buildBlood, update: updBlood, dur: 12, noGlow: true, cam: [new V(0, 0.4, 0), 25, -Math.PI / 2, 0.82],
+    stages: [{ n: "혈액 떨어뜨리기", t0: 0, t1: 2, d: "받침 유리의 세 표준 혈청에 혈액을 한 방울씩 떨어뜨린다." }, { n: "섞기", t0: 2, t1: 4.2, d: "혈액과 혈청을 고루 섞는다." },
+      { n: "응집 반응", t0: 4.2, t1: 8.5, d: "적혈구의 <b>응집원</b>과 혈청의 <b>응집소</b>(항체)가 맞으면 항체가 적혈구들을 이어 붙여 <b>뭉친다</b>." }, { n: "판정", t0: 8.5, t1: 12, d: "어느 혈청에서 응집했는지로 혈액형을 판정한다." }],
+    ui: () => { const el = $("bres"); if (el && !el.dataset.done) { el.innerHTML = bloodResult(); el.dataset.done = 1; } },
+    bind: () => { $("panel").querySelectorAll("[data-ty]").forEach((b) => (b.onclick = () => { N4.type = b.dataset.ty; openTab("blood"); })); $("panel").querySelectorAll("[data-rh]").forEach((b) => (b.onclick = () => { N4.rh = b.dataset.rh === "1"; openTab("blood"); })); },
+    panel: () => `<section class="card"><h2>ABO식 · Rh식 혈액형</h2>
+      <p>적혈구 표면의 <b>응집원</b>(항원)과 혈장 속 <b>응집소</b>(항체)의 반응으로 혈액형을 판정한다. 혈액형을 고르면 그 혈액으로 다시 실험한다.</p>
+      <div class="opts"><span class="lab">ABO식</span>${["A", "B", "AB", "O"].map((k) => `<button type="button" data-ty="${k}" class="${N4.type === k ? "on" : ""}">${k}형</button>`).join("")}</div>
+      <div class="opts"><span class="lab">Rh식</span><button type="button" data-rh="1" class="${N4.rh ? "on" : ""}">Rh⁺</button><button type="button" data-rh="0" class="${!N4.rh ? "on" : ""}">Rh⁻</button></div>
+      <div class="legend"><span><i style="background:#ffd24a"></i>응집원 A · 항A</span><span><i style="background:#4fd3ff"></i>응집원 B · 항B</span><span><i style="background:#66e09a"></i>Rh 응집원 · 항Rh</span></div></section>
+      <section class="card"><h3>실험 결과</h3><table class="cmp pt" id="bres"></table></section>
+      ${stagesCard()}${selCard}
+      <section class="card"><h3>ABO식 혈액형</h3><table class="cmp pt"><tr><th>혈액형</th><th>A형</th><th>B형</th><th>AB형</th><th>O형</th></tr>
+        <tr><td>응집원(적혈구)</td><td>A</td><td>B</td><td>A, B</td><td>없음</td></tr><tr><td>응집소(혈장)</td><td>β</td><td>α</td><td>없음</td><td>α, β</td></tr></table>
+        <ul><li>응집원 A는 응집소 α와, 응집원 B는 응집소 β와 만나면 응집한다.</li>
+        <li>항A 혈청 = 응집소 α가 든 혈청, 항B 혈청 = 응집소 β가 든 혈청.</li>
+        <li>Rh⁻형인 사람은 Rh 응집원에 노출된 뒤에야 Rh 응집소가 만들어진다.</li></ul></section>` },
+};
+
+// ═════════════════════════ 공용 화면(탭·시간 막대·설명판) ═════════════════════════
+const TL = { t: 0, dur: 10, playing: false, speed: 1 };
+let tabK = Object.keys(TABS)[0], tab = TABS[tabK];
+function stageIdx(t) { const st = tab.stages; for (let i = st.length - 1; i >= 0; i--) if (t >= st[i].t0) return i; return 0; }
+function setPlay(p) { TL.playing = p; $("play").textContent = p ? "❚❚ 멈춤" : "▶ 재생"; }
+$("play").onclick = () => { if (!TL.playing && TL.t >= TL.dur - 1e-3) TL.t = 0; setPlay(!TL.playing); };
+$("restart").onclick = () => { TL.t = 0; setPlay(true); };
+$("scrub").oninput = (e) => { TL.t = +e.target.value * TL.dur; };
+$("speed").onchange = (e) => { TL.speed = +e.target.value; };
+$("lbl").onclick = (e) => { showTags = !showTags; e.currentTarget.classList.toggle("on", showTags); };
+function jump(i) { const st = tab.stages; i = Math.max(0, Math.min(st.length - 1, i)); TL.t = st[i].t0 + 0.02; }
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.code === "Space") { e.preventDefault(); $("play").click(); }
+  if (e.code === "ArrowRight") { e.preventDefault(); jump(stageIdx(TL.t) + 1); }
+  if (e.code === "ArrowLeft") { e.preventDefault(); const i = stageIdx(TL.t); jump(TL.t - tab.stages[i].t0 > 0.6 ? i : i - 1); }
+});
+const tabsEl = $("tabs");
+Object.entries(TABS).forEach(([k, o]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = o.name; b.dataset.k = k; b.onclick = () => openTab(k); tabsEl.appendChild(b); });
+function resetScene() {
+  clearTags(); if (glow) { glow.dispose(); glow = null; }
+  for (const m of scene.meshes.slice()) m.dispose(); for (const n of scene.transformNodes.slice()) n.dispose();
+}
+function rebuild() {
+  resetScene();
+  if (!tab.noGlow) { glow = new B.GlowLayer("glow", scene, { blurKernelSize: 40 }); glow.intensity = 0.9; }
+  tab.build(); TL.dur = tab.dur;
+}
+function openTab(k, keepT) {
+  tabK = k; tab = TABS[k]; [...tabsEl.children].forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  rebuild(); TL.t = keepT ? Math.min(TL.t, TL.dur) : 0; setPlay(!keepT); lastStage = -1; setCam(tab.cam);
+  $("meter").style.display = tab.meter ? "block" : "none"; $("time").textContent = "";
+  buildPanel();
+  try { history.replaceState(null, "", "#" + k); } catch (e) { /* 무시 */ }
+}
+function stagesCard() { return `<section class="card"><h3>단계 (누르면 그 단계로)</h3><div id="stages">${tab.stages.map((s, i) => `<button type="button" data-i="${i}"><span>${i + 1}</span>${s.n}</button>`).join("")}</div></section>`; }
+const selCard = `<section class="card"><h3>누른 것</h3><div id="sel">3D 화면에서 구조를 눌러 보세요.</div></section>`;
+function buildPanel() {
+  $("panel").innerHTML = tab.panel();
+  $("panel").querySelectorAll("#stages button").forEach((b) => (b.onclick = () => jump(+b.dataset.i)));
+  if (tab.bind) tab.bind();
+  lastStage = -1; lastT = -1;
+}
+// 그래프
+function axes(g, W, H, L, R, T, Bm, x0, x1, y0, y1, xt, yt, xlab, dash) {
+  const X = (x) => L + ((R - L) * (x - x0)) / (x1 - x0), Y = (y) => Bm - ((Bm - T) * (y - y0)) / (y1 - y0);
+  g.font = "21px 'Noto Sans KR', sans-serif"; g.lineWidth = 1; g.textAlign = "right";
+  for (const y of yt) { const yy = typeof y === "object" ? y[0] : y; g.strokeStyle = yy === dash ? "rgba(127,231,255,.35)" : "rgba(255,255,255,.1)"; g.setLineDash(yy === dash ? [8, 6] : []); g.beginPath(); g.moveTo(L, Y(yy)); g.lineTo(R, Y(yy)); g.stroke(); g.fillStyle = "#7c8ea4"; g.fillText(typeof y === "object" ? y[1] : String(y), L - 8, Y(yy) + 7); }
+  g.setLineDash([]); g.textAlign = "center";
+  for (const x of xt) { g.fillStyle = "#7c8ea4"; g.fillText(typeof x === "object" ? x[1] : String(x), X(typeof x === "object" ? x[0] : x), Bm + 28); }
+  g.strokeStyle = "#a9b9cc"; g.beginPath(); g.moveTo(L, T); g.lineTo(L, Bm); g.lineTo(R, Bm); g.stroke();
+  if (xlab) { g.textAlign = "right"; g.fillStyle = "#7c8ea4"; g.fillText(xlab, R, Bm + 56); }
+  g.textAlign = "left"; return { X, Y };
+}
+function curve(g, f, x0, x1, X, Y, col, lw = 4, n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; i ? g.lineTo(X(x), Y(f(x))) : g.moveTo(X(x), Y(f(x))); } g.stroke(); }
+function nowLine(g, a, t, T, Bm) { g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2; g.beginPath(); g.moveTo(a.X(t), T); g.lineTo(a.X(t), Bm); g.stroke(); }
+let lastStage = -1, lastT = -1;
+function updateUI(t) {
+  const st = tab.stages, i = stageIdx(t);
+  if (tab.cap) $("cap").innerHTML = tab.cap(t, i);
+  if (i !== lastStage) {
+    if (!tab.cap) $("cap").innerHTML = `<span class="st">${i + 1}. ${st[i].n}</span>${st[i].d}`;
+    lastStage = i; $("panel").querySelectorAll("#stages button").forEach((b) => b.classList.toggle("on", +b.dataset.i === i));
+    if (tab.onStage) tab.onStage(i);
+  }
+  if (tab.meter) { const m = tab.meter(t); $("meterL").textContent = m[0]; $("meterV").textContent = m[1]; }
+  if (tab.ui) tab.ui(t, i);
+  if (tab.graph) tab.graph(t, i);
+}
+scene.onPointerObservable.add((pi) => {
+  if (pi.type !== B.PointerEventTypes.POINTERTAP) return;
+  const h = scene.pick(scene.pointerX, scene.pointerY, (m) => m.isVisible && m.isEnabled() && !!(m.metadata && m.metadata.info));
+  if (h && h.hit && $("sel")) $("sel").innerHTML = h.pickedMesh.metadata.info;
+});
+engine.runRenderLoop(() => {
+  const dt = Math.min(engine.getDeltaTime() / 1000, 0.05); stepCam(dt);
+  if (TL.playing) { TL.t = Math.min(TL.dur, TL.t + dt * TL.speed); if (TL.t >= TL.dur) setPlay(false); }
+  $("scrub").value = TL.t / TL.dur; $("time").textContent = TL.t.toFixed(1) + " " + tab.unit;
+  tab.update(TL.t, dt); if (TL.t !== lastT) { updateUI(TL.t); lastT = TL.t; }
+  scene.render(); placeTags();
+});
+addEventListener("resize", () => engine.resize());
+const h0 = location.hash.slice(1);
+openTab(TABS[h0] ? h0 : tabK);
+</script>
+<script id="gallery-back">(function(){try{
+var emb=window.top!==window,K="fromGallery",q=new URLSearchParams(location.search),r=document.referrer||"";
+if(!emb&&(q.has("from")||/science-3d-gallery/.test(r))){try{sessionStorage.setItem(K,"1")}catch(e){}}
+var on=emb;if(!emb){try{on=sessionStorage.getItem(K)==="1"}catch(e){on=q.has("from")||/science-3d-gallery/.test(r)}}
+if(!on)return;
+var s=location.pathname.split("/").filter(Boolean)[0]||location.hostname.split(".")[0],a;
+function fs(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function place(){if(!a)return;var f=fs(),host=(f&&f.appendChild&&!/^(CANVAS|VIDEO|IMG)$/.test(f.tagName))?f:document.body;
+if(a.parentNode!==host)host.appendChild(a);a.style.display=(emb&&!f)?"none":"";}
+function add(){if(document.getElementById("galleryBackBtn"))return;a=document.createElement("a");a.id="galleryBackBtn";
+a.href="https://infgrp.github.io/science-3d-gallery/#"+s;a.textContent="← 복도로 나가기";
+a.style.cssText="position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483647;padding:9px 18px;border-radius:999px;font:700 14px 'Noto Sans KR',system-ui,sans-serif;color:#0a0d1c;background:#ffb35c;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.5);opacity:.92";
+a.addEventListener("click",function(e){var f=fs();
+if(emb){e.preventDefault();try{if(f)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}
+try{parent.postMessage({type:"gallery-close-lab"},"*")}catch(x){}}
+else if(f){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(x){}}});
+place();}
+document.addEventListener("fullscreenchange",place);document.addEventListener("webkitfullscreenchange",place);
+if(document.body)add();else document.addEventListener("DOMContentLoaded",add);
+}catch(e){}})();</script>
+</body>
+</html>
